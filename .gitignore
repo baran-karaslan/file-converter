@@ -1,0 +1,3 @@
+# Projeye özel Python ortamı (conda ile .venv içine kuruldu)
+.venv/
+__pycache__/
