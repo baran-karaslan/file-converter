@@ -159,17 +159,13 @@ button:active {
   outline-offset: -8px;
 }
 
-/* Dosya seçildikten sonra: tek satırlık küçük alan, listeye yer açar. */
+/* Dosya seçildikten sonra: daha küçük ama rahat bir alan, listeye yer açar. */
 .dropzone.compact {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  text-align: left;
+  gap: 8px;
+  padding: 20px 24px;
 }
 
 .dropzone-text {
-  flex: 1;
   color: var(--muted);
   font-weight: 600;
 }

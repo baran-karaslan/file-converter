@@ -9,7 +9,7 @@ export default function DropZone({ t, compact, dragging, onBrowse }) {
   if (compact) {
     return (
       <section className={className} aria-label={t.dropArea}>
-        <CloudArrowUp className="dropzone-icon" size={28} aria-hidden="true" />
+        <CloudArrowUp className="dropzone-icon" size={34} aria-hidden="true" />
         <p className="dropzone-text">{dragging ? t.dropNow : t.dropMore}</p>
         <button type="button" className="button-secondary" onClick={onBrowse}>{t.browse}</button>
       </section>
