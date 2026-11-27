@@ -154,7 +154,28 @@ button:active {
   background-size: 14px 14px;
 }
 
+.dropzone.dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+/* Dosya seçildikten sonra: tek satırlık küçük alan, listeye yer açar. */
+.dropzone.compact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.dropzone-text {
+  flex: 1;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .dropzone-icon {
+  flex: none;
   color: var(--accent);
 }
 
@@ -211,6 +232,31 @@ button:active {
   box-shadow: var(--shadow);
 }
 
+.card-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.text-button:hover {
+  color: var(--accent);
+}
+
+.text-button:active {
+  box-shadow: none;
+}
+
 .section-label {
   font-size: 12px;
   font-weight: 600;
@@ -247,8 +293,40 @@ button:active {
   font-weight: 700;
 }
 
+.file-ext {
+  flex: none;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
 .file-name {
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--muted);
+}
+
+.remove-button:hover {
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.card-note {
+  flex: none;
 }
 
 .file-meta {
@@ -298,6 +376,22 @@ button:active {
   font-size: 16px;
   font-weight: 600;
   box-shadow: var(--shadow);
+}
+
+.button-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.status {
+  flex: none;
+  min-height: 1.5em;
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {

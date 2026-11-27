@@ -1,7 +1,9 @@
-import { ArrowsDownUp, Moon } from '@phosphor-icons/react'
+import { ArrowsDownUp, Moon, Sun } from '@phosphor-icons/react'
 
-// Dil ve tema butonları 3. adımda çalışır hale gelecek.
-export default function TopBar() {
+const LANGUAGES = ['tr', 'en']
+
+export default function TopBar({ t, language, theme, onLanguage, onTheme }) {
+  const toLight = theme === 'dark'
   return (
     <header className="topbar">
       <div className="brand">
@@ -11,12 +13,21 @@ export default function TopBar() {
         File Converter
       </div>
       <div className="tools">
-        <div className="segmented" role="group" aria-label="Dil">
-          <button type="button" aria-pressed="true">TR</button>
-          <button type="button" aria-pressed="false">EN</button>
+        <div className="segmented" role="group" aria-label={t.language}>
+          {LANGUAGES.map((code) => (
+            <button key={code} type="button" aria-pressed={language === code} onClick={() => onLanguage(code)}>
+              {code.toUpperCase()}
+            </button>
+          ))}
         </div>
-        <button type="button" className="icon-button" aria-label="Temayı değiştir">
-          <Moon size={18} weight="bold" aria-hidden="true" />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={toLight ? t.toLight : t.toDark}
+          title={toLight ? t.toLight : t.toDark}
+          onClick={() => onTheme(toLight ? 'light' : 'dark')}
+        >
+          {toLight ? <Sun size={18} weight="bold" aria-hidden="true" /> : <Moon size={18} weight="bold" aria-hidden="true" />}
         </button>
       </div>
     </header>

@@ -1,27 +1,145 @@
 import { DownloadSimple } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { pythonApi } from './bridge.js'
 import DropZone from './components/DropZone.jsx'
 import FileCard from './components/FileCard.jsx'
 import TopBar from './components/TopBar.jsx'
-
-// Örnek veri: 3. adımda gerçek dosya seçimiyle değiştirilecek.
-const DEMO_FILES = [
-  { name: 'teklif-2026.pdf', ext: 'PDF', meta: '2,4 MB · 6 sayfa' },
-  { name: 'sozlesme.pdf', ext: 'PDF', meta: '1,1 MB · 3 sayfa' },
-]
-const DEMO_TARGETS = ['Word', 'Excel', 'PowerPoint', 'JSON', 'JPG']
+import { STRINGS } from './i18n.js'
 
 export default function App() {
+  const [settings, setSettings] = useState({ language: 'tr', theme: 'dark' })
+  const [files, setFiles] = useState([])
+  const [targets, setTargets] = useState([])
+  const [target, setTarget] = useState(null)
+  const [dragging, setDragging] = useState(false)
+  const [message, setMessage] = useState(null)
+  const t = STRINGS[settings.language]
+
+  // Kayıtlı dil ve temayı yükle.
+  useEffect(() => {
+    pythonApi().then((api) => api.get_settings()).then(setSettings)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme
+    document.documentElement.lang = settings.language
+  }, [settings])
+
+  const updateSettings = (change) => {
+    const next = { ...settings, ...change }
+    setSettings(next)
+    pythonApi().then((api) => api.save_settings(next))
+  }
+
+  // Yeni dosyaları ekle (aynı yol iki kez eklenmez), reddedilenleri bildir.
+  const addFiles = useCallback(({ files: added, rejected }) => {
+    setFiles((current) => {
+      const known = new Set(current.map((f) => f.path))
+      return [...current, ...added.filter((f) => !known.has(f.path))]
+    })
+    setMessage(rejected.length ? { key: 'rejected', value: rejected.join(', ') } : null)
+  }, [])
+
+  // Python'daki drop dinleyicisi bırakılan dosyaları bu olayla gönderir.
+  useEffect(() => {
+    const onFiles = (event) => {
+      setDragging(false)
+      addFiles(event.detail)
+    }
+    window.addEventListener('pywebview-files', onFiles)
+    return () => window.removeEventListener('pywebview-files', onFiles)
+  }, [addFiles])
+
+  // Sürükleme sırasında alanı vurgula. dragenter/dragleave iç öğelerde de tetiklendiği için sayılır.
+  const dragDepth = useRef(0)
+  useEffect(() => {
+    const enter = (e) => {
+      e.preventDefault()
+      dragDepth.current += 1
+      setDragging(true)
+    }
+    const over = (e) => e.preventDefault()
+    const leave = () => {
+      dragDepth.current = Math.max(0, dragDepth.current - 1)
+      if (dragDepth.current === 0) setDragging(false)
+    }
+    const drop = (e) => {
+      e.preventDefault()
+      dragDepth.current = 0
+      setDragging(false)
+    }
+    window.addEventListener('dragenter', enter)
+    window.addEventListener('dragover', over)
+    window.addEventListener('dragleave', leave)
+    window.addEventListener('drop', drop)
+    return () => {
+      window.removeEventListener('dragenter', enter)
+      window.removeEventListener('dragover', over)
+      window.removeEventListener('dragleave', leave)
+      window.removeEventListener('drop', drop)
+    }
+  }, [])
+
+  // Seçilen dosyaların ortak hedef formatları; seçili hedef geçersizleşirse ilkine geç.
+  useEffect(() => {
+    const formats = files.map((f) => f.format)
+    pythonApi()
+      .then((api) => api.get_targets(formats))
+      .then((list) => {
+        setTargets(list)
+        setTarget((current) => (list.includes(current) ? current : list[0] ?? null))
+      })
+  }, [files])
+
+  const browse = async () => addFiles(await (await pythonApi()).pick_files())
+
+  const removeFile = (path) => setFiles((current) => current.filter((f) => f.path !== path))
+
+  const clearFiles = () => {
+    setFiles([])
+    setMessage(null)
+  }
+
+  const convert = async () => {
+    const api = await pythonApi()
+    const place = await api.choose_save_location(files.map((f) => f.name), target)
+    if (place) setMessage({ key: 'savePlanned', value: place })
+  }
+
+  const hasFiles = files.length > 0
+  const canConvert = hasFiles && target !== null
+
   return (
     <div className="app">
-      <TopBar />
+      <TopBar
+        t={t}
+        language={settings.language}
+        theme={settings.theme}
+        onLanguage={(language) => updateSettings({ language })}
+        onTheme={(theme) => updateSettings({ theme })}
+      />
       <main className="content">
         <h1 className="visually-hidden">File Converter</h1>
-        <DropZone />
-        <FileCard files={DEMO_FILES} targets={DEMO_TARGETS} selectedTarget="Word" />
-        <button type="button" className="button-primary">
+        <DropZone t={t} compact={hasFiles} dragging={dragging} onBrowse={browse} />
+        {hasFiles && (
+          <FileCard
+            t={t}
+            language={settings.language}
+            files={files}
+            targets={targets}
+            target={target}
+            onTarget={setTarget}
+            onRemove={removeFile}
+            onRemoveAll={clearFiles}
+          />
+        )}
+        <button type="button" className="button-primary" disabled={!canConvert} onClick={convert}>
           <DownloadSimple size={20} weight="bold" aria-hidden="true" />
-          Dönüştür ve kaydet
+          {t.convert}
         </button>
+        <p className="status" role="status" aria-live="polite">
+          {message ? t[message.key](message.value) : !hasFiles && t.needFiles}
+        </p>
       </main>
     </div>
   )
