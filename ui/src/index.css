@@ -48,19 +48,25 @@ button:active {
 
 /* ---------- Yerleşim ---------- */
 
+/* Uygulama pencere yüksekliğine sabit; pencere kaymaz.
+   Uzun dosya listesi kartın içinde kayar (.file-list). */
 .app {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .content {
+  flex: 1;
+  min-height: 0;
   width: 100%;
   max-width: 620px;
   margin: 0 auto;
-  padding: 8px 24px 32px;
-  display: grid;
-  gap: 22px;
+  padding: 4px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 /* ---------- Üst çubuk ---------- */
@@ -69,7 +75,7 @@ button:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
+  padding: 14px 24px;
 }
 
 .brand {
@@ -136,15 +142,16 @@ button:active {
 .dropzone {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 40px 24px;
+  flex: none;
+  gap: 6px;
+  padding: 24px;
   text-align: center;
   border-radius: var(--radius);
   box-shadow: var(--inset);
   /* Nokta deseni sadece burada: küçük ve sık */
   background-color: var(--bg);
   background-image: radial-gradient(var(--drop-dot) 1px, transparent 0);
-  background-size: 9px 9px;
+  background-size: 14px 14px;
 }
 
 .dropzone-icon {
@@ -163,6 +170,26 @@ button:active {
   font-size: 13px;
 }
 
+.format-tags {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.format-tags li {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
 .button-secondary {
   min-height: 42px;
   padding: 0 22px;
@@ -175,9 +202,11 @@ button:active {
 /* ---------- Dosya kartı ---------- */
 
 .card {
-  display: grid;
-  gap: 14px;
-  padding: 18px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
@@ -191,10 +220,14 @@ button:active {
 }
 
 .file-list {
+  min-height: 0;
   list-style: none;
-  padding: 0;
+  padding: 0 4px 0 0;
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
 }
 
 .file {
@@ -223,6 +256,12 @@ button:active {
   font-size: 13px;
 }
 
+/* Kart küçülürken sadece dosya listesi kısalır, başlıklar ve formatlar sabit kalır. */
+.card > .section-label,
+.chips {
+  flex: none;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -247,6 +286,7 @@ button:active {
 /* ---------- Ana buton ---------- */
 
 .button-primary {
+  flex: none;
   min-height: 52px;
   border-radius: var(--radius-sm);
   display: flex;
