@@ -56,8 +56,15 @@ Her adımın sonunda örnek dosyalarla test edeceğiz. Bir sonraki adıma senin 
 9. **Paketleme:** tek `.exe` ve masaüstü simgesi.
    → Kontrol: simgeye tıklayınca uygulama açılıyor, her şey internetsiz çalışıyor.
 
-## Tasarım ilhamı (paylaştığın örneklerden, birebir kopyalanmayacak)
-Koyu, noktalı arka plan; kesik kenarlı, yuvarlak köşeli sürükle-bırak alanı; dönen oklu bulut yükleme animasyonu; üzerine gelince indirme okunu açan buton.
+## Seçilen tasarım (2. adım)
+**C · Yumuşak (Neumorphism):** Kenarlık yok, öğeler ışık ve gölgeyle kabarık ya da gömük görünüyor, köşeler yuvarlak.
+- **Karanlık tema:** Zemin #23201E, vurgu rengi turuncu #FB923C
+- **Aydınlık tema:** Zemin #ECEEF1, vurgu rengi vişne çürüğü #7B2D3B
+- **Nokta deseni:** Sadece sürükle-bırak alanında, küçük ve sık
+- **Yazı tipleri:** Başlıklarda Outfit, metinde Inter. İkisi de uygulamaya gömülü.
+- **İkonlar:** Phosphor
+
+Renklerin hepsi `ui/src/theme.css` dosyasında.
 
 ## Proje bitince
 `PLAN.md` dosyasını silebilir ya da saklayabilirsin, karar senin.

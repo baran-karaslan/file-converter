@@ -1,0 +1,40 @@
+/*
+ * Tasarım: "C · Yumuşak" (Neumorphism). Kenarlık yok; öğeler ışık ve gölgeyle
+ * kabarık (--shadow) ya da gömük (--inset) görünür.
+ * Tema, <html data-theme="light|dark"> ile seçilir.
+ * Vurgu rengi: karanlıkta turuncu, aydınlıkta vişne çürüğü.
+ * Bileşenler ham renk kodu değil, sadece bu değişkenleri kullanır.
+ */
+
+:root {
+  --font-heading: "Outfit", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --radius: 18px;
+  --radius-sm: 12px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ECEEF1;
+  --text: #1C1917;
+  --muted: #57534E;
+  --accent: #7B2D3B;
+  --on-accent: #FFFFFF;
+  --accent-soft: #F3E1E4;
+  --drop-dot: rgba(28, 25, 23, 0.17);
+  --shadow: -6px -6px 14px #FFFFFF, 6px 6px 14px rgba(28, 25, 23, 0.13);
+  --inset: inset -4px -4px 10px #FFFFFF, inset 4px 4px 10px rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #23201E;
+  --text: #FAFAF9;
+  --muted: #A8A29E;
+  --accent: #FB923C;
+  --on-accent: #1C1917;
+  --accent-soft: #431407;
+  --drop-dot: rgba(250, 250, 249, 0.2);
+  --shadow: -5px -5px 12px rgba(255, 255, 255, 0.04), 6px 6px 14px rgba(0, 0, 0, 0.45);
+  --inset: inset -3px -3px 8px rgba(255, 255, 255, 0.04), inset 4px 4px 10px rgba(0, 0, 0, 0.45);
+}
