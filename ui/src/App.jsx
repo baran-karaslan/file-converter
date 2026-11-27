@@ -13,6 +13,7 @@ export default function App() {
   const [target, setTarget] = useState(null)
   const [dragging, setDragging] = useState(false)
   const [message, setMessage] = useState(null)
+  const [busy, setBusy] = useState(false)
   const t = STRINGS[settings.language]
 
   // Kayıtlı dil ve temayı yükle.
@@ -103,11 +104,28 @@ export default function App() {
   const convert = async () => {
     const api = await pythonApi()
     const place = await api.choose_save_location(files.map((f) => f.name), target)
-    if (place) setMessage({ key: 'savePlanned', value: place })
+    if (!place) return
+    setBusy(true)
+    setMessage(null)
+    try {
+      setMessage({ key: 'result', value: { ...(await api.convert(files, target, place)), place } })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // Mesajlar dil değişince yeniden çevrilsin diye anahtar + değer olarak saklanır.
+  const messageText = (msg) => {
+    if (msg.key !== 'result') return t[msg.key](msg.value)
+    const { done, failed, place } = msg.value
+    const lines = []
+    if (done.length) lines.push(t.converted(done.length, place))
+    if (failed.length) lines.push(t.failed(failed.map((f) => `${f.name} (${t.reasons[f.reason]})`).join(', ')))
+    return lines.join(' · ')
   }
 
   const hasFiles = files.length > 0
-  const canConvert = hasFiles && target !== null
+  const canConvert = hasFiles && target !== null && !busy
 
   return (
     <div className="app">
@@ -135,10 +153,10 @@ export default function App() {
         )}
         <button type="button" className="button-primary" disabled={!canConvert} onClick={convert}>
           <DownloadSimple size={20} weight="bold" aria-hidden="true" />
-          {t.convert}
+          {busy ? t.converting : t.convert}
         </button>
         <p className="status" role="status" aria-live="polite">
-          {message ? t[message.key](message.value) : !hasFiles && t.needFiles}
+          {message ? messageText(message) : !hasFiles && t.needFiles}
         </p>
       </main>
     </div>

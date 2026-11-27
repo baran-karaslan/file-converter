@@ -5,6 +5,7 @@ from pathlib import Path
 import webview
 
 import settings
+from convert import convert_files
 from formats import TARGETS, common_targets, detect_format
 
 OPEN_FILTER = "Desteklenen dosyalar (" + ";".join(
@@ -44,11 +45,17 @@ class Api:
     def get_targets(self, formats):
         return common_targets(formats)
 
+    def convert(self, files, target, place):
+        return convert_files(files, target, place)
+
     def choose_save_location(self, file_names, target):
         """Tek dosyada 'Farklı kaydet', birden çok dosyada klasör seçtirir. İptalde None."""
         if len(file_names) == 1:
             default = f"{Path(file_names[0]).stem}.{target}"
-            result = self._window.create_file_dialog(webview.FileDialog.SAVE, save_filename=default)
+            # Filtre hedef uzantıya ayarlı: kullanıcı uzantıyı silerse Windows geri ekler.
+            result = self._window.create_file_dialog(
+                webview.FileDialog.SAVE, save_filename=default, file_types=(f"{target.upper()} (*.{target})",)
+            )
         else:
             result = self._window.create_file_dialog(webview.FileDialog.FOLDER)
         if not result:

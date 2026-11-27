@@ -17,9 +17,12 @@ export const STRINGS = {
     target: 'Hedef format',
     noTarget: 'Bu dosyaların ortak bir hedef formatı yok. Aynı türden dosyaları birlikte seçin.',
     convert: 'Dönüştür ve kaydet',
+    converting: 'Dönüştürülüyor…',
     needFiles: 'Başlamak için dosya ekleyin.',
     rejected: (names) => `Desteklenmeyen dosyalar eklenmedi: ${names}`,
-    savePlanned: (place) => `Kaydedilecek yer: ${place}. Dönüşüm motoru sonraki adımlarda eklenecek.`,
+    converted: (count, place) => (count === 1 ? `Kaydedildi: ${place}` : `${count} dosya dönüştürüldü: ${place}`),
+    failed: (list) => `Dönüştürülemedi: ${list}`,
+    reasons: { not_ready: 'bu dönüşüm henüz eklenmedi', error: 'dosya okunamadı ya da bozuk' },
   },
   en: {
     language: 'Language',
@@ -38,9 +41,12 @@ export const STRINGS = {
     target: 'Target format',
     noTarget: 'These files have no target format in common. Select files of the same type together.',
     convert: 'Convert and save',
+    converting: 'Converting…',
     needFiles: 'Add files to get started.',
     rejected: (names) => `Unsupported files were not added: ${names}`,
-    savePlanned: (place) => `Save location: ${place}. The conversion engine comes in a later step.`,
+    converted: (count, place) => (count === 1 ? `Saved: ${place}` : `${count} files converted: ${place}`),
+    failed: (list) => `Could not convert: ${list}`,
+    reasons: { not_ready: 'this conversion is not added yet', error: 'the file could not be read or is damaged' },
   },
 }
 
