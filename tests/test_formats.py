@@ -22,10 +22,11 @@ def test_targets_match_the_plan():
     assert TARGETS["csv"] == ["json"]
     assert TARGETS["xml"] == ["json"]
     assert TARGETS["html"] == ["pdf"]
-    assert TARGETS["jpg"] == ["png", "webp", "pdf", "ico"]
-    assert TARGETS["png"] == ["jpg", "ico"]
-    for source in ("webp", "heic", "ico"):
-        assert TARGETS[source] == ["jpg"]
+    assert TARGETS["jpg"] == ["png", "webp", "pdf", "docx", "ico"]
+    assert TARGETS["png"] == ["jpg", "pdf", "docx", "ico"]
+    for source in ("webp", "heic"):
+        assert TARGETS[source] == ["jpg", "pdf", "docx"]
+    assert TARGETS["ico"] == ["jpg"]
 
 
 def test_common_targets_of_same_format():
@@ -33,8 +34,8 @@ def test_common_targets_of_same_format():
 
 
 def test_common_targets_keep_order_of_first_format():
-    # PNG -> JPG, HEIC -> JPG: ortak hedef JPG
-    assert common_targets(["png", "heic"]) == ["jpg"]
+    # PNG ve HEIC ortak hedefleri, PNG'nin sırasıyla (ICO sadece PNG'de)
+    assert common_targets(["png", "heic"]) == ["jpg", "pdf", "docx"]
 
 
 def test_common_targets_empty_when_nothing_shared():

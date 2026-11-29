@@ -68,12 +68,18 @@ CONVERTERS = {
     ("csv", "json"): data.csv_to_json,
     ("json", "xml"): data.json_to_xml,
     ("xml", "json"): data.xml_to_json,
-    ("jpg", "pdf"): documents.jpg_to_pdf,
     ("pdf", "jpg"): documents.pdf_to_jpg,
     ("pdf", "json"): documents.pdf_to_json,
     ("html", "pdf"): documents.html_to_pdf,
     ("json", "pdf"): documents.json_to_pdf,
 }
+
+# Birleştirilebilen görseller ve birleştirme hedefleri (7. adım).
+MERGEABLE = ("jpg", "png", "webp", "heic")
+MERGERS = {"pdf": documents.images_to_pdf, "docx": documents.images_to_docx}
+for _fmt in MERGEABLE:
+    CONVERTERS[(_fmt, "pdf")] = documents.image_to_pdf
+    CONVERTERS[(_fmt, "docx")] = documents.image_to_docx
 
 # ---------- Ortak işlemler ----------
 
@@ -95,24 +101,48 @@ def output_path(src, target, place, single):
     return Path(place) / f"{Path(src).stem}.{target}"
 
 
-def convert_files(files, target, place):
-    """Dosyaları sırayla dönüştürür. Bir dosyadaki hata diğerlerini durdurmaz."""
+def _failure(file, reason, detail=""):
+    return {"name": file["name"], "reason": reason, "detail": detail}
+
+
+def convert_files(files, target, place, merge=False, on_progress=None):
+    """Dosyaları sırayla dönüştürür. Bir dosyadaki hata diğerlerini durdurmaz.
+    merge=True ise görseller tek PDF/Word dosyasında birleşir. on_progress(biten, toplam) her dosyadan sonra çağrılır."""
+    if merge:
+        return _merge_files(files, target, place, on_progress)
     done, failed = [], []
     single = len(files) == 1
-    for file in files:
-        converter = CONVERTERS.get((file["format"], target))
-        if converter is None:
-            failed.append({"name": file["name"], "reason": "not_ready", "detail": ""})
-            continue
-        dst = output_path(file["path"], target, place, single)
-        if not single:  # tek dosyada üzerine yazma onayını "Farklı Kaydet" penceresi zaten alır
-            dst = unique_path(dst)
-        try:
-            # Birden çok dosya yazan dönüşümler (PDF -> sayfa sayfa JPG) yazdıklarının listesini döndürür.
-            written = converter(file["path"], dst, target) or [dst]
-        except Exception as exc:  # bozuk ya da okunamayan dosya
-            dst.unlink(missing_ok=True)
-            failed.append({"name": file["name"], "reason": "error", "detail": str(exc)})
-            continue
-        done.extend(path.name for path in written)
+    for index, file in enumerate(files, start=1):
+        _convert_one(file, target, place, single, done, failed)
+        if on_progress:
+            on_progress(index, len(files))
     return {"done": done, "failed": failed}
+
+
+def _convert_one(file, target, place, single, done, failed):
+    converter = CONVERTERS.get((file["format"], target))
+    if converter is None:
+        failed.append(_failure(file, "not_ready"))
+        return
+    dst = output_path(file["path"], target, place, single)
+    if not single:  # tek dosyada üzerine yazma onayını "Farklı Kaydet" penceresi zaten alır
+        dst = unique_path(dst)
+    try:
+        # Birden çok dosya yazan dönüşümler (PDF -> sayfa sayfa JPG) yazdıklarının listesini döndürür.
+        written = converter(file["path"], dst, target) or [dst]
+    except Exception as exc:  # bozuk ya da okunamayan dosya
+        dst.unlink(missing_ok=True)
+        failed.append(_failure(file, "error", str(exc)))
+        return
+    done.extend(path.name for path in written)
+
+
+def _merge_files(files, target, place, on_progress):
+    """Görselleri listedeki sırayla tek dosyada birleştirir; yer "Farklı Kaydet" ile seçilmiş tek dosyadır."""
+    merger = MERGERS.get(target)
+    usable = [f for f in files if merger and f["format"] in MERGEABLE]
+    failed = [_failure(f, "not_ready") for f in files if f not in usable]
+    failures = merger([f["path"] for f in usable], place, on_progress) if usable else []
+    failed += [_failure(usable[index], "error", str(exc)) for index, exc in failures]
+    written = len(usable) - len(failures)
+    return {"done": [Path(place).name] if written else [], "failed": failed}

@@ -6,6 +6,9 @@ import FileCard from './components/FileCard.jsx'
 import TopBar from './components/TopBar.jsx'
 import { STRINGS } from './i18n.js'
 
+const MERGEABLE = ['jpg', 'png', 'webp', 'heic']
+const MERGE_TARGETS = ['pdf', 'docx']
+
 export default function App() {
   const [settings, setSettings] = useState({ language: 'tr', theme: 'dark' })
   const [files, setFiles] = useState([])
@@ -14,6 +17,8 @@ export default function App() {
   const [dragging, setDragging] = useState(false)
   const [message, setMessage] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [merge, setMerge] = useState(false)
+  const [progress, setProgress] = useState(null)
   const t = STRINGS[settings.language]
 
   // Kayıtlı dil ve temayı yükle.
@@ -50,6 +55,13 @@ export default function App() {
     window.addEventListener('pywebview-files', onFiles)
     return () => window.removeEventListener('pywebview-files', onFiles)
   }, [addFiles])
+
+  // Python her dosyadan sonra ilerlemeyi bildirir (butondaki 3/10 sayacı).
+  useEffect(() => {
+    const onProgress = (event) => setProgress(event.detail)
+    window.addEventListener('pywebview-progress', onProgress)
+    return () => window.removeEventListener('pywebview-progress', onProgress)
+  }, [])
 
   // Sürükleme sırasında alanı vurgula. dragenter/dragleave iç öğelerde de tetiklendiği için sayılır.
   const dragDepth = useRef(0)
@@ -98,6 +110,14 @@ export default function App() {
 
   const removeFile = (path) => setFiles((current) => current.filter((f) => f.path !== path))
 
+  // Sıra birleştirmede sayfa sırasıdır; ok butonları bir dosyayı komşusuyla yer değiştirir.
+  const moveFile = (index, step) =>
+    setFiles((current) => {
+      const next = [...current]
+      ;[next[index], next[index + step]] = [next[index + step], next[index]]
+      return next
+    })
+
   const clearFiles = () => {
     setFiles([])
     setMessage(null)
@@ -105,12 +125,14 @@ export default function App() {
 
   const convert = async () => {
     const api = await pythonApi()
-    const place = await api.choose_save_location(files.map((f) => f.name), target)
+    const merging = canMerge && merge
+    const place = await api.choose_save_location(files.map((f) => f.name), target, merging)
     if (!place) return
     setBusy(true)
+    setProgress(null)
     setMessage(null)
     try {
-      const result = await api.convert(files, target, place)
+      const result = await api.convert(files, target, place, merging)
       // Dönüşen dosyalar listeden çıkar; dönüşemeyenler tekrar denensin diye kalır.
       const failedNames = new Set(result.failed.map((f) => f.name))
       setFiles((current) => current.filter((f) => failedNames.has(f.name)))
@@ -119,6 +141,7 @@ export default function App() {
       setMessage({ key: 'result', value: { ...result, place: shown } })
     } finally {
       setBusy(false)
+      setProgress(null)
     }
   }
 
@@ -134,6 +157,10 @@ export default function App() {
 
   const hasFiles = files.length > 0
   const canConvert = hasFiles && target !== null && !busy
+  // Birleştirme: birden çok görsel (ICO hariç) ve hedef PDF ya da Word ise.
+  const canMerge =
+    files.length > 1 && MERGE_TARGETS.includes(target) && files.every((f) => MERGEABLE.includes(f.format))
+  const busyText = progress && progress.total > 1 ? `${t.converting} ${progress.done}/${progress.total}` : t.converting
 
   return (
     <div className="app">
@@ -157,11 +184,15 @@ export default function App() {
             onTarget={setTarget}
             onRemove={removeFile}
             onRemoveAll={clearFiles}
+            onMove={moveFile}
+            canMerge={canMerge}
+            merge={merge}
+            onMerge={setMerge}
           />
         )}
         <button type="button" className="button-primary" disabled={!canConvert} onClick={convert}>
           <DownloadSimple size={20} weight="bold" aria-hidden="true" />
-          {busy ? t.converting : t.convert}
+          {busy ? busyText : t.convert}
         </button>
         <p className="status" role="status" aria-live="polite">
           {message ? messageText(message) : !hasFiles && t.needFiles}

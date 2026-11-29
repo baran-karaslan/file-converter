@@ -23,6 +23,7 @@ Sadece senin bilgisayarında çalışacak, masaüstü simgesiyle açılan, inter
 | PNG ↔ JPG, WEBP ↔ JPG | | |
 | HEIC → JPG, ICO → JPG | | |
 | PNG → ICO, JPG → ICO | | 29 Kasım'da eklendi. Kare saydam zemin, 16–256 px boyutlar. |
+| JPG, PNG, WEBP, HEIC → PDF ve Word | | 7. adımda eklendi. Her görsel yönüne uygun A4 sayfa olur; birden çok görsel tek dosyada birleştirilebilir. |
 
 **Toplu işlem:**
 - Çok dosyayı tek seferde dönüştürme (10 PNG → 10 JPG)

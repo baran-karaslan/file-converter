@@ -305,7 +305,7 @@ button:active {
   white-space: nowrap;
 }
 
-.remove-button {
+.icon-small {
   flex: none;
   width: 32px;
   height: 32px;
@@ -316,13 +316,82 @@ button:active {
   color: var(--muted);
 }
 
-.remove-button:hover {
+.icon-small:hover:not(:disabled) {
   color: var(--accent);
   box-shadow: var(--shadow);
 }
 
+.icon-small:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 .card-note {
   flex: none;
+}
+
+/* ---------- Birleştirme anahtarı ---------- */
+
+.target-row {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.switch {
+  flex: none;
+  appearance: none;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--inset);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--muted);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  transform: translateX(20px);
+  background: var(--on-accent);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.switch-label {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .file-meta {

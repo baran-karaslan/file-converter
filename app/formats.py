@@ -9,10 +9,10 @@ TARGETS = {
     "csv": ["json"],
     "xml": ["json"],
     "html": ["pdf"],
-    "jpg": ["png", "webp", "pdf", "ico"],
-    "png": ["jpg", "ico"],
-    "webp": ["jpg"],
-    "heic": ["jpg"],
+    "jpg": ["png", "webp", "pdf", "docx", "ico"],
+    "png": ["jpg", "pdf", "docx", "ico"],
+    "webp": ["jpg", "pdf", "docx"],
+    "heic": ["jpg", "pdf", "docx"],
     "ico": ["jpg"],
 }
 

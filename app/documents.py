@@ -1,6 +1,7 @@
-"""PDF ve HTML dönüşümleri (6. adım).
+"""PDF, Word ve HTML dönüşümleri (6. ve 7. adım).
 
-- JPG -> PDF: görsel, yönüne uygun (dik/yatay) A4 sayfaya sığdırılır.
+- Görsel (JPG/PNG/WEBP/HEIC) -> PDF ya da Word: her görsel yönüne uygun (dik/yatay) A4 sayfaya sığdırılır.
+  Birleştirmede görseller listedeki sırayla tek dosyada ardışık sayfalar olur.
 - PDF -> JPG: her sayfa 200 DPI JPG olur; çok sayfada adlar ad-1.jpg, ad-2.jpg...
 - PDF -> JSON: sayfa sayfa metin ve bulunan tablolar.
 - HTML -> PDF ve JSON -> PDF: bilgisayardaki Microsoft Edge'in "PDF olarak yazdır" özelliğiyle, görünmeden.
@@ -17,6 +18,10 @@ import tempfile
 from pathlib import Path
 
 import pymupdf
+from docx import Document
+from docx.enum.section import WD_ORIENT, WD_SECTION
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Emu, Pt
 from PIL import Image, ImageOps
 
 A4 = (595, 842)  # punto
@@ -25,27 +30,96 @@ DPI = 200
 EXIF_ORIENTATION = 0x0112
 
 
-# ---------- JPG -> PDF ----------
+# ---------- Görsel -> PDF / Word (tek görsel ya da birleştirme) ----------
 
-def _jpeg_bytes(src):
-    """Görselin JPEG baytları; telefon fotoğrafı döndürülmüşse önce düzeltilir. Döndürme yoksa kalite kaybı olmaz."""
+def _page_image(src):
+    """Sayfaya konacak görsel baytları ve boyutu. Telefon fotoğrafının yönü düzeltilir.
+    Döndürülmemiş JPG olduğu gibi kullanılır (kalite kaybı yok); PNG ve saydam görseller PNG kalır."""
     with Image.open(src) as img:
-        if img.getexif().get(EXIF_ORIENTATION, 1) == 1:
+        fmt = img.format
+        if fmt == "JPEG" and img.getexif().get(EXIF_ORIENTATION, 1) == 1:
             return Path(src).read_bytes(), img.size
-        img = ImageOps.exif_transpose(img).convert("RGB")
+        transparent = "A" in img.getbands() or "transparency" in img.info
+        img = ImageOps.exif_transpose(img)
         buffer = io.BytesIO()
-        img.save(buffer, "JPEG", quality=95)
+        if fmt == "PNG" or transparent:
+            img.convert("RGBA" if transparent else "RGB").save(buffer, "PNG")
+        else:
+            img.convert("RGB").save(buffer, "JPEG", quality=95)
         return buffer.getvalue(), img.size
 
 
-def jpg_to_pdf(src, dst, target):
-    data, (width, height) = _jpeg_bytes(src)
-    page_w, page_h = (A4[1], A4[0]) if width > height else A4
+def _a4_for(size):
+    """Görselin yönüne uygun A4 sayfa boyutu (punto): dik görsel dik, yatay görsel yatay."""
+    width, height = size
+    return (A4[1], A4[0]) if width > height else A4
+
+
+def _collect_pages(sources, add_page, on_progress):
+    """Her görseli sırayla add_page'e verir; okunamayanları atlar. (eklenen sayısı, [(sıra, hata)]) döner."""
+    added, failures = 0, []
+    for index, src in enumerate(sources):
+        try:
+            add_page(*_page_image(src))
+            added += 1
+        except Exception as exc:  # bozuk görsel diğerlerini durdurmaz
+            failures.append((index, exc))
+        if on_progress:
+            on_progress(index + 1, len(sources))
+    return added, failures
+
+
+def images_to_pdf(sources, dst, on_progress=None):
+    """Görselleri sırayla, her biri kendi A4 sayfasında tek PDF'e koyar. Hiçbiri okunamazsa dosya yazılmaz."""
     with pymupdf.open() as doc:
-        page = doc.new_page(width=page_w, height=page_h)
-        box = pymupdf.Rect(MARGIN, MARGIN, page_w - MARGIN, page_h - MARGIN)
-        page.insert_image(box, stream=data, keep_proportion=True)
-        doc.save(dst, deflate=True)
+        def add_page(data, size):
+            page_w, page_h = _a4_for(size)
+            page = doc.new_page(width=page_w, height=page_h)
+            box = pymupdf.Rect(MARGIN, MARGIN, page_w - MARGIN, page_h - MARGIN)
+            page.insert_image(box, stream=data, keep_proportion=True)
+
+        added, failures = _collect_pages(sources, add_page, on_progress)
+        if added:
+            doc.save(dst, deflate=True)
+    return failures
+
+
+def images_to_docx(sources, dst, on_progress=None):
+    """Görselleri sırayla, her biri ayrı sayfada (yönüne uygun A4 bölüm) tek Word dosyasına koyar."""
+    document = Document()
+
+    def add_page(data, size):
+        section = document.sections[0] if not document.inline_shapes else document.add_section(WD_SECTION.NEW_PAGE)
+        page_w, page_h = _a4_for(size)
+        section.orientation = WD_ORIENT.LANDSCAPE if page_w > page_h else WD_ORIENT.PORTRAIT
+        section.page_width, section.page_height = Pt(page_w), Pt(page_h)
+        for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+            setattr(section, side, Pt(MARGIN))
+        # Yükseklikte biraz pay: satır aralığı yüzünden görsel bir sonraki sayfaya taşmasın.
+        box_w, box_h = Pt(page_w - 2 * MARGIN), Pt(page_h - 2 * MARGIN - 20)
+        scale = min(box_w / size[0], box_h / size[1])
+        paragraph = document.add_paragraph()
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.paragraph_format.space_after = 0
+        paragraph.add_run().add_picture(io.BytesIO(data), width=Emu(int(size[0] * scale)))
+
+    added, failures = _collect_pages(sources, add_page, on_progress)
+    if added:
+        document.save(dst)
+    return failures
+
+
+def _single(merge_function):
+    """Tek görsel dönüşümü: birleştirmenin tek görselli hali; hata varsa yükseltir."""
+    def convert(src, dst, target):
+        failures = merge_function([src], dst)
+        if failures:
+            raise failures[0][1]
+    return convert
+
+
+image_to_pdf = _single(images_to_pdf)
+image_to_docx = _single(images_to_docx)
 
 
 # ---------- PDF -> JPG ----------

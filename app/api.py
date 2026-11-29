@@ -45,12 +45,20 @@ class Api:
     def get_targets(self, formats):
         return common_targets(formats)
 
-    def convert(self, files, target, place):
-        return convert_files(files, target, place)
+    def convert(self, files, target, place, merge=False):
+        return convert_files(files, target, place, merge, self._send_progress)
 
-    def choose_save_location(self, file_names, target):
-        """Tek dosyada 'Farklı kaydet', birden çok dosyada klasör seçtirir. İptalde None."""
-        if len(file_names) == 1:
+    def _send_progress(self, done, total):
+        """İlerlemeyi arayüze bildirir (butondaki 3/10 sayacı)."""
+        if self._window is not None:
+            self._window.evaluate_js(
+                f"window.dispatchEvent(new CustomEvent('pywebview-progress', {{ detail: {{ done: {done}, total: {total} }} }}))"
+            )
+
+    def choose_save_location(self, file_names, target, merge=False):
+        """Tek dosyada ya da birleştirmede 'Farklı kaydet', birden çok dosyada klasör seçtirir. İptalde None.
+        Birleştirmede önerilen ad ilk görselin adıdır."""
+        if len(file_names) == 1 or merge:
             default = f"{Path(file_names[0]).stem}.{target}"
             # Filtre hedef uzantıya ayarlı: kullanıcı uzantıyı silerse Windows geri ekler.
             result = self._window.create_file_dialog(
