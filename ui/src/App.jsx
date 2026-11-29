@@ -108,7 +108,11 @@ export default function App() {
     setBusy(true)
     setMessage(null)
     try {
-      setMessage({ key: 'result', value: { ...(await api.convert(files, target, place)), place } })
+      const result = await api.convert(files, target, place)
+      // Dönüşen dosyalar listeden çıkar; dönüşemeyenler tekrar denensin diye kalır.
+      const failedNames = new Set(result.failed.map((f) => f.name))
+      setFiles((current) => current.filter((f) => failedNames.has(f.name)))
+      setMessage({ key: 'result', value: { ...result, place } })
     } finally {
       setBusy(false)
     }
