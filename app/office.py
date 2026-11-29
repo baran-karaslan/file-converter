@@ -8,6 +8,7 @@
 
 import io
 import logging
+import re
 
 import pymupdf
 import xlsxwriter
@@ -36,24 +37,59 @@ def pdf_to_docx(src, dst, target):
 
 # ---------- Excel ----------
 
+# "7.500 TL", "%20,00", "$12.50", "1 Adet": sayının önünde ya da arkasında para birimi, yüzde ya da birim.
+WITH_SIGN = re.compile(r"(?P<pre>[%$€£₺])?\s?(?P<num>-?\d[\d.,]*)\s?(?P<post>%|[$€£₺]|[^\W\d_]{1,6})?")
+LIRA_THOUSANDS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")  # TL'de "7.500" yedi bin beş yüzdür
+
+
+def _number_format(num, value, sign, before):
+    """Kaynaktaki yazılışı koruyan Excel biçimi: binlik ayırıcı, ondalık hane sayısı, işaret."""
+    separators = num.count(".") + num.count(",")
+    grouped = separators > (1 if isinstance(value, float) else 0)
+    decimals = len(re.split(r"[.,]", num)[-1]) if isinstance(value, float) else 0
+    code = ("#,##0" if grouped else "0") + ("." + "0" * decimals if decimals else "")
+    if sign == "%":
+        return code + "%"
+    return f'"{sign}"{code}' if before else f'{code} "{sign}"'
+
+
 def _cell_value(text):
+    """Hücre metninden (değer, Excel sayı biçimi). Birimli sayılar gerçek sayı olur, birim aynen görünür."""
     if text is None:
-        return None
-    text = clean_text(text).strip()
+        return None, None
+    text = " ".join(clean_text(text).split())  # hücre içi satır sonları: "7.500,00⏎TL"
     number = parse_number(text)
-    return text if number is None else number
+    if number is not None:
+        return number, None
+    match = WITH_SIGN.fullmatch(text)
+    if not match or bool(match["pre"]) == bool(match["post"]):  # işaret yok ya da iki yanda birden
+        return text, None
+    num, sign = match["num"], match["pre"] or match["post"]
+    if sign in ("TL", "₺") and LIRA_THOUSANDS.fullmatch(num):
+        value = int(num.replace(".", ""))
+    else:
+        value = parse_number(num)
+    if value is None:  # "0532 TL" gibi başında sıfır olanlar metin kalır
+        return text, None
+    code = _number_format(num, value, sign, before=bool(match["pre"]))
+    return (value / 100 if sign == "%" else value), code
 
 
-def _write_rows(book, name, rows, bold):
+def _write_rows(book, name, rows):
+    """rows: (değer, biçim) hücreleri; ilk satır kalın başlık."""
     sheet = book.add_worksheet(name)
+    formats = {}
     widths = {}
     for r, row in enumerate(rows):
-        for c, value in enumerate(row):
+        for c, (value, code) in enumerate(row):
             if value is None or value == "":
                 continue
-            sheet.write(r, c, value, bold if r == 0 else None)
+            key = (r == 0, code)
+            if key not in formats:
+                formats[key] = book.add_format({"bold": r == 0, **({"num_format": code} if code else {})})
+            sheet.write(r, c, value, formats[key])
             longest = max(len(line) for line in str(value).splitlines() or [""])
-            widths[c] = max(widths.get(c, 0), longest)
+            widths[c] = max(widths.get(c, 0), longest + (len(code) // 2 if code else 0))
     for c, width in widths.items():
         sheet.set_column(c, c, min(width + 2, 60))
 
@@ -72,13 +108,13 @@ def pdf_to_xlsx(src, dst, target):
             if line.strip()
         ]
     book = xlsxwriter.Workbook(str(dst))
-    bold = book.add_format({"bold": True})
     if tables:
         for page_number, index, rows in tables:
-            values = [[_cell_value(cell) for cell in row] for row in rows]
-            _write_rows(book, f"Sayfa {page_number} - Tablo {index}", values, bold)
+            cells = [[_cell_value(cell) for cell in row] for row in rows]
+            _write_rows(book, f"Sayfa {page_number} - Tablo {index}", cells)
     else:
-        _write_rows(book, "Metin", [["Sayfa", "Metin"], *[[p, line] for p, line in lines]], bold)
+        rows = [["Sayfa", "Metin"], *[[p, line] for p, line in lines]]
+        _write_rows(book, "Metin", [[(value, None) for value in row] for row in rows])
     book.close()
 
 

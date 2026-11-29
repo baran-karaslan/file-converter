@@ -82,6 +82,22 @@ def test_pdf_to_excel_one_sheet_per_table_with_real_numbers(tmp_path):
     assert sheet.column_dimensions["A"].width > sheet.column_dimensions["C"].width
 
 
+def test_numbers_with_currency_percent_and_unit_become_real_numbers(tmp_path):
+    invoice = [["Miktar", "Birim Fiyat", "KDV"], ["1 Adet", "7.500 TL", "%20,00"],
+               ["2 Adet", "$12.50", "%0,00"], ["1.500,00 TL", "0,00 TL", "TR1.2"],
+               ["İskonto -", "KDV(%20)", "0532 TL"]]
+    src = make_pdf(tmp_path / "fatura.pdf", [("e-Arşiv Fatura", invoice)])
+    convert_files([item(src)], "xlsx", str(tmp_path / "fatura.xlsx"))
+    sheet = load_workbook(tmp_path / "fatura.xlsx").active
+    cells = [[(c.value, c.number_format) for c in row] for row in sheet.iter_rows(min_row=2)]
+    assert cells[0] == [(1, '0 "Adet"'), (7500, '#,##0 "TL"'), (0.2, "0.00%")]
+    assert cells[1] == [(2, '0 "Adet"'), (12.5, '"$"0.00'), (0, "0.00%")]
+    assert cells[2][:2] == [(1500, '#,##0.00 "TL"'), (0, '0.00 "TL"')]
+    # sayı olmayanlar ve başında sıfır olanlar metin kalır
+    assert [v for v, _ in cells[3]] == ["İskonto -", "KDV(%20)", "0532 TL"]
+    assert cells[2][2][0] == "TR1.2"
+
+
 def test_pdf_without_tables_gives_text_lines(tmp_path):
     src = make_pdf(tmp_path / "yazi.pdf", [("Birinci sayfa", None), ("İkinci sayfa", None)])
     convert_files([item(src)], "xlsx", str(tmp_path / "yazi.xlsx"))
