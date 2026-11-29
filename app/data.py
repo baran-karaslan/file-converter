@@ -14,7 +14,24 @@ from collections import Counter
 from pathlib import Path
 
 INT = re.compile(r"-?(0|[1-9]\d*)")
-FLOAT = re.compile(r"-?(0|[1-9]\d*)\.\d+")
+# Tek ayırıcı her zaman ondalıktır: 95.5 ve 95,5 -> 95.5
+DECIMAL = re.compile(r"-?(0|[1-9]\d*)[.,]\d+")
+# İki ayırıcı türü varsa ilki binlik, sonuncusu ondalıktır: 1.234,56 (Türkçe) ve 1,234.56 (İngilizce)
+GROUPED_TR = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?")
+GROUPED_EN = re.compile(r"-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?")
+
+
+def _number(text):
+    """Noktalı ya da virgüllü yazılmış sayıyı çevirir; sayı değilse None döner."""
+    if INT.fullmatch(text):
+        return int(text)
+    if DECIMAL.fullmatch(text):
+        return float(text.replace(",", "."))
+    for pattern, thousands, decimal in ((GROUPED_TR, ".", ","), (GROUPED_EN, ",", ".")):
+        if pattern.fullmatch(text):
+            plain = text.replace(thousands, "").replace(decimal, ".")
+            return float(plain) if "." in plain else int(plain)
+    return None
 
 
 def parse_scalar(text):
@@ -23,11 +40,8 @@ def parse_scalar(text):
         return None
     if text in ("true", "false"):
         return text == "true"
-    if INT.fullmatch(text):
-        return int(text)
-    if FLOAT.fullmatch(text):
-        return float(text)
-    return text
+    number = _number(text)
+    return text if number is None else number
 
 
 def format_scalar(value):
@@ -58,7 +72,14 @@ def _flatten(value, prefix, out):
         for index, item in enumerate(value):
             _flatten(item, f"{prefix}.{index}" if prefix else str(index), out)
     else:
-        out[prefix] = "" if isinstance(value, (dict, list)) else format_scalar(value)
+        out[prefix] = "" if isinstance(value, (dict, list)) else _csv_scalar(value)
+
+
+def _csv_scalar(value):
+    """Türkçe Excel ondalıkları virgülle tanır: 95.5 -> 95,5."""
+    if isinstance(value, float):
+        return str(value).replace(".", ",")
+    return format_scalar(value)
 
 
 def _rows(data):
@@ -92,6 +113,15 @@ def _read_text(path):
         return raw.decode("cp1254")
 
 
+def _delimiter(text):
+    """Ayırıcıyı başlık satırından bulur; veri satırlarındaki 95,5 gibi virgüller yanıltmasın diye.
+    Başlıkta hiç ayırıcı yoksa dosya tek sütundur ve ';' kullanılır."""
+    header = text.split("\n", 1)[0]
+    counts = {sep: header.count(sep) for sep in (";", "\t", ",")}
+    best = max(counts, key=counts.get)
+    return best if counts[best] else ";"
+
+
 def _listify(node):
     """Anahtarları 0, 1, 2... olan nesneleri listeye çevirir."""
     if not isinstance(node, dict):
@@ -115,11 +145,7 @@ def _unflatten(row):
 
 def csv_to_json(src, dst, target):
     text = _read_text(src)
-    try:
-        dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
-    except csv.Error:  # tek sütunlu dosyada ayırıcı bulunamaz
-        dialect = csv.excel
-    reader = csv.DictReader(text.splitlines(), dialect=dialect)
+    reader = csv.DictReader(text.splitlines(), delimiter=_delimiter(text))
     rows = [_unflatten({k: v or "" for k, v in row.items() if k is not None}) for row in reader]
     write_json(dst, rows)
 

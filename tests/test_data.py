@@ -30,6 +30,11 @@ def test_json_list_to_csv_uses_semicolon_and_bom(tmp_path):
     assert read_csv_lines(dst) == ["ad;yas", "Şule;30", "Ali;25"]
 
 
+def test_decimals_are_written_with_comma_for_turkish_excel(tmp_path):
+    dst = convert_one(tmp_path, "a.json", '[{"fiyat": 95.5, "adet": 3, "kod": "1.2"}]', "csv")
+    assert read_csv_lines(dst) == ["fiyat;adet;kod", "95,5;3;1.2"]  # metin olan "1.2" değişmez
+
+
 def test_nested_json_is_flattened_with_dots(tmp_path):
     data = [{"ad": "Ali", "adres": {"sehir": "İzmir"}, "etiketler": ["a", "b"], "aktif": True, "not": None}]
     dst = convert_one(tmp_path, "a.json", json.dumps(data), "csv")
@@ -72,6 +77,39 @@ def test_csv_values_get_types_but_leading_zero_stays_text(tmp_path):
     assert json.loads(dst.read_text(encoding="utf-8")) == [
         {"tel": "05321234567", "fiyat": 12.5, "adet": 3, "aktif": True, "bos": None}
     ]
+
+
+@pytest.mark.parametrize(
+    "cell, value",
+    [
+        ("95.5", 95.5),  # noktalı ondalık (İngilizce Excel, programlar)
+        ("95,5", 95.5),  # virgüllü ondalık (Türkçe Excel)
+        ("-0,75", -0.75),
+        ("1.234,56", 1234.56),  # Türkçe binlik ayırıcı
+        ("1,234.56", 1234.56),  # İngilizce binlik ayırıcı
+        ("1.234.567", 1234567),
+        ("1,234,567", 1234567),
+        ("1.2.3", "1.2.3"),  # sürüm numarası gibi değerler metin kalır
+        ("12,5 TL", "12,5 TL"),
+        ("0,5", 0.5),
+        ("00,5", "00,5"),
+    ],
+)
+def test_csv_number_styles_are_recognized(tmp_path, cell, value):
+    dst = convert_one(tmp_path, "a.csv", f'deger\n"{cell}"\n', "json")
+    assert json.loads(dst.read_text(encoding="utf-8")) == [{"deger": value}]
+
+
+def test_single_column_with_comma_decimals_round_trips(tmp_path):
+    csv_file = convert_one(tmp_path, "a.json", '[{"fiyat": 95.5}, {"fiyat": 10.25}]', "csv")
+    back = tmp_path / "geri.json"
+    convert_files([{"path": str(csv_file), "name": csv_file.name, "format": "csv"}], "json", str(back))
+    assert json.loads(back.read_text(encoding="utf-8")) == [{"fiyat": 95.5}, {"fiyat": 10.25}]
+
+
+def test_semicolon_file_with_comma_decimals_in_every_row(tmp_path):
+    dst = convert_one(tmp_path, "a.csv", "ad;fiyat\nA;95,5\nB;10,25\n", "json")
+    assert json.loads(dst.read_text(encoding="utf-8")) == [{"ad": "A", "fiyat": 95.5}, {"ad": "B", "fiyat": 10.25}]
 
 
 def test_dotted_columns_become_nested(tmp_path):
