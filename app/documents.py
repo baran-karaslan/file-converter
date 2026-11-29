@@ -151,14 +151,19 @@ def pdf_to_jpg(src, dst, target):
 
 # ---------- PDF -> JSON ----------
 
+def clean_text(text):
+    """PDF'ten okunan metinde sık görülen bölünmez boşluğu (\\xa0) boşluğa, yumuşak tireyi (\\xad) tireye çevirir."""
+    return None if text is None else text.replace("\xa0", " ").replace("\xad", "-")
+
+
 def pdf_to_json(src, dst, target):
     with pymupdf.open(src) as doc:
         pages = [
             {
                 "page": number,
-                # PDF'lerde sık görülen bölünmez boşluk (\xa0) normal boşluğa çevrilir.
-                "text": page.get_text().replace("\xa0", " ").strip(),
-                "tables": [table.extract() for table in page.find_tables().tables],
+                "text": clean_text(page.get_text()).strip(),
+                "tables": [[[clean_text(cell) for cell in row] for row in table.extract()]
+                           for table in page.find_tables().tables],
             }
             for number, page in enumerate(doc, start=1)
         ]

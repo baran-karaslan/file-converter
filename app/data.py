@@ -21,7 +21,7 @@ GROUPED_TR = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?")
 GROUPED_EN = re.compile(r"-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?")
 
 
-def _number(text):
+def parse_number(text):
     """Noktalı ya da virgüllü yazılmış sayıyı çevirir; sayı değilse None döner."""
     if INT.fullmatch(text):
         return int(text)
@@ -40,7 +40,7 @@ def parse_scalar(text):
         return None
     if text in ("true", "false"):
         return text == "true"
-    number = _number(text)
+    number = parse_number(text)
     return text if number is None else number
 
 

@@ -13,7 +13,7 @@ Sadece senin bilgisayarında çalışacak, masaüstü simgesiyle açılan, inter
 |---|---|---|
 | PDF | Word | Sadece metin içeren PDF'ler. Görünüm korunur ve metin düzenlenebilir. Taranmış (resim) PDF ilk sürümde yok |
 | PDF | Excel | PDF'teki tablolar aktarılır |
-| PDF | PowerPoint | Her sayfa bir slayt olur (yöntemi 7. adımda birlikte seçeceğiz) |
+| PDF | PowerPoint | Her sayfa, sayfanın birebir görüntüsü olan bir slayt olur; yazılar düzenlenemez (8. adımda seçildi) |
 | PDF | JSON | Basit hal: sayfa sayfa metin ve tablolar |
 | PDF ↔ JPG | | Çok sayfalı PDF'te her sayfa ayrı bir JPG olur |
 | JSON ↔ CSV | | İç içe JSON düzleştirilir |

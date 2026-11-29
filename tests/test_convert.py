@@ -153,6 +153,7 @@ def test_broken_file_is_reported_and_others_continue(tmp_path):
 
 
 def test_conversion_not_added_yet_is_reported(tmp_path):
+    # Plandaki her dönüşüm artık var; planda olmayan bir eşleşme "henüz eklenmedi" döner.
     src = {"path": str(tmp_path / "x.pdf"), "name": "x.pdf", "format": "pdf"}
-    result = convert_files([src], "docx", str(tmp_path / "x.docx"))
+    result = convert_files([src], "png", str(tmp_path / "x.png"))
     assert result == {"done": [], "failed": [{"name": "x.pdf", "reason": "not_ready", "detail": ""}]}

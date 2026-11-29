@@ -11,6 +11,7 @@ from PIL import Image, ImageOps
 
 import data
 import documents
+import office
 
 pillow_heif.register_heif_opener()
 
@@ -69,6 +70,9 @@ CONVERTERS = {
     ("json", "xml"): data.json_to_xml,
     ("xml", "json"): data.xml_to_json,
     ("pdf", "jpg"): documents.pdf_to_jpg,
+    ("pdf", "docx"): office.pdf_to_docx,
+    ("pdf", "xlsx"): office.pdf_to_xlsx,
+    ("pdf", "pptx"): office.pdf_to_pptx,
     ("pdf", "json"): documents.pdf_to_json,
     ("html", "pdf"): documents.html_to_pdf,
     ("json", "pdf"): documents.json_to_pdf,
