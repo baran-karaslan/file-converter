@@ -85,6 +85,33 @@ def test_ico_to_jpg_uses_largest_size(tmp_path):
         assert img.size == (256, 256)
 
 
+def ico_sizes(path):
+    with Image.open(path) as img:
+        return sorted(img.ico.sizes())
+
+
+def test_jpg_to_ico_contains_all_standard_sizes(tmp_path):
+    src = make_image(tmp_path / "logo.jpg", "JPEG", size=(1000, 1000))
+    convert_files([src], "ico", str(tmp_path / "logo.ico"))
+    assert ico_sizes(tmp_path / "logo.ico") == [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)]
+
+
+def test_wide_png_to_ico_is_square_and_keeps_transparency(tmp_path):
+    src = make_image(tmp_path / "logo.png", "PNG", size=(400, 200), color=(0, 0, 255, 255), mode="RGBA")
+    convert_files([src], "ico", str(tmp_path / "logo.ico"))
+    with Image.open(tmp_path / "logo.ico") as img:
+        assert img.size == (256, 256)  # görsel bozulmadan ortalanır, kenarlar saydam
+        img = img.convert("RGBA")
+        assert img.getpixel((128, 10))[3] == 0
+        assert img.getpixel((128, 128)) == (0, 0, 255, 255)
+
+
+def test_small_image_to_ico_is_not_enlarged(tmp_path):
+    src = make_image(tmp_path / "kucuk.png", "PNG", size=(40, 40))
+    convert_files([src], "ico", str(tmp_path / "kucuk.ico"))
+    assert ico_sizes(tmp_path / "kucuk.ico") == [(16, 16), (24, 24), (32, 32)]
+
+
 def test_single_file_respects_overwrite_confirmed_in_save_dialog(tmp_path):
     # "Farklı Kaydet" penceresi var olan dosya için zaten onay ister; onaylandıysa üzerine yazılır.
     src = make_image(tmp_path / "foto.png", "PNG")

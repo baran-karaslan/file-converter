@@ -38,7 +38,23 @@ def convert_image(src, dst, target):
         img.save(dst, PIL_FORMATS[target], **SAVE_OPTIONS[target])
 
 
+ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)  # Windows'un kullandığı boyutlar; 256 ICO'nun üst sınırı
+
+
+def convert_to_ico(src, dst, target):
+    """Görseli saydam kare bir zemine ortalar ve görselden büyük olmayan tüm standart boyutlarla kaydeder."""
+    with Image.open(src) as img:
+        img = ImageOps.exif_transpose(img).convert("RGBA")
+        side = max(img.size)
+        square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        square.paste(img, ((side - img.width) // 2, (side - img.height) // 2))
+        sizes = [(s, s) for s in ICO_SIZES if s <= side] or [(side, side)]
+        square.save(dst, "ICO", sizes=sizes)
+
+
 CONVERTERS = {
+    ("png", "ico"): convert_to_ico,
+    ("jpg", "ico"): convert_to_ico,
     ("png", "jpg"): convert_image,
     ("webp", "jpg"): convert_image,
     ("heic", "jpg"): convert_image,

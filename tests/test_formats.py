@@ -22,8 +22,9 @@ def test_targets_match_the_plan():
     assert TARGETS["csv"] == ["json"]
     assert TARGETS["xml"] == ["json"]
     assert TARGETS["html"] == ["pdf"]
-    assert TARGETS["jpg"] == ["png", "webp", "pdf"]
-    for source in ("png", "webp", "heic", "ico"):
+    assert TARGETS["jpg"] == ["png", "webp", "pdf", "ico"]
+    assert TARGETS["png"] == ["jpg", "ico"]
+    for source in ("webp", "heic", "ico"):
         assert TARGETS[source] == ["jpg"]
 
 

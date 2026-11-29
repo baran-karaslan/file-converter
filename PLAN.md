@@ -22,6 +22,7 @@ Sadece senin bilgisayarında çalışacak, masaüstü simgesiyle açılan, inter
 | HTML → PDF | | |
 | PNG ↔ JPG, WEBP ↔ JPG | | |
 | HEIC → JPG, ICO → JPG | | |
+| PNG → ICO, JPG → ICO | | 29 Kasım'da eklendi. Kare saydam zemin, 16–256 px boyutlar. |
 
 **Toplu işlem:**
 - Çok dosyayı tek seferde dönüştürme (10 PNG → 10 JPG)
