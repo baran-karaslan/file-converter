@@ -114,7 +114,9 @@ export default function App() {
       // Dönüşen dosyalar listeden çıkar; dönüşemeyenler tekrar denensin diye kalır.
       const failedNames = new Set(result.failed.map((f) => f.name))
       setFiles((current) => current.filter((f) => failedNames.has(f.name)))
-      setMessage({ key: 'result', value: { ...result, place } })
+      // Tek PDF'ten sayfa sayfa birden çok JPG çıktıysa seçilen ad değil, kaydedildikleri klasör gösterilir.
+      const shown = files.length === 1 && result.done.length > 1 ? place.replace(/[\\/][^\\/]*$/, '') : place
+      setMessage({ key: 'result', value: { ...result, place: shown } })
     } finally {
       setBusy(false)
     }

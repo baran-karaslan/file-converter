@@ -10,6 +10,7 @@ import pillow_heif
 from PIL import Image, ImageOps
 
 import data
+import documents
 
 pillow_heif.register_heif_opener()
 
@@ -67,6 +68,11 @@ CONVERTERS = {
     ("csv", "json"): data.csv_to_json,
     ("json", "xml"): data.json_to_xml,
     ("xml", "json"): data.xml_to_json,
+    ("jpg", "pdf"): documents.jpg_to_pdf,
+    ("pdf", "jpg"): documents.pdf_to_jpg,
+    ("pdf", "json"): documents.pdf_to_json,
+    ("html", "pdf"): documents.html_to_pdf,
+    ("json", "pdf"): documents.json_to_pdf,
 }
 
 # ---------- Ortak işlemler ----------
@@ -102,10 +108,11 @@ def convert_files(files, target, place):
         if not single:  # tek dosyada üzerine yazma onayını "Farklı Kaydet" penceresi zaten alır
             dst = unique_path(dst)
         try:
-            converter(file["path"], dst, target)
+            # Birden çok dosya yazan dönüşümler (PDF -> sayfa sayfa JPG) yazdıklarının listesini döndürür.
+            written = converter(file["path"], dst, target) or [dst]
         except Exception as exc:  # bozuk ya da okunamayan dosya
             dst.unlink(missing_ok=True)
             failed.append({"name": file["name"], "reason": "error", "detail": str(exc)})
             continue
-        done.append(dst.name)
+        done.extend(path.name for path in written)
     return {"done": done, "failed": failed}
