@@ -371,12 +371,15 @@ button:active {
   height: 20px;
   border-radius: 999px;
   background: var(--muted);
-  box-shadow: var(--shadow);
+  /* Küçük düğmede temanın geniş beyaz ışıklı gölgesi rengi soluklaştırır; kısa ve net bir gölge yeter. */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .switch:checked {
   background: var(--accent);
+  /* Beyaz iç parıltı yok: vurgu rengi tam tonunda görünsün. */
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 .switch:checked::after {
