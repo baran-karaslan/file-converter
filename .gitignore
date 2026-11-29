@@ -1,3 +1,4 @@
 # Projeye özel Python ortamı (conda ile .venv içine kuruldu)
 .venv/
 __pycache__/
+ornek_dosyalar/

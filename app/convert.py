@@ -9,6 +9,8 @@ from pathlib import Path
 import pillow_heif
 from PIL import Image, ImageOps
 
+import data
+
 pillow_heif.register_heif_opener()
 
 # ---------- Görseller (4. adım) ----------
@@ -61,6 +63,10 @@ CONVERTERS = {
     ("ico", "jpg"): convert_image,
     ("jpg", "png"): convert_image,
     ("jpg", "webp"): convert_image,
+    ("json", "csv"): data.json_to_csv,
+    ("csv", "json"): data.csv_to_json,
+    ("json", "xml"): data.json_to_xml,
+    ("xml", "json"): data.xml_to_json,
 }
 
 # ---------- Ortak işlemler ----------
