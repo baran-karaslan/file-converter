@@ -69,15 +69,17 @@ export default function App() {
       dragDepth.current = 0
       setDragging(false)
     }
+    // Python'un drop dinleyicisi olayın yayılmasını durdurduğu için drop'u yakalama aşamasında dinle,
+    // yoksa sayaç sıfırlanmaz ve alan sonraki sürüklemede vurgulu kalır.
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragover', over)
     window.addEventListener('dragleave', leave)
-    window.addEventListener('drop', drop)
+    window.addEventListener('drop', drop, true)
     return () => {
       window.removeEventListener('dragenter', enter)
       window.removeEventListener('dragover', over)
       window.removeEventListener('dragleave', leave)
-      window.removeEventListener('drop', drop)
+      window.removeEventListener('drop', drop, true)
     }
   }, [])
 
