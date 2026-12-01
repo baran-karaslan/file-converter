@@ -69,4 +69,4 @@ Her adımın sonunda örnek dosyalarla test edeceğiz. Bir sonraki adıma senin 
 Renklerin hepsi `ui/src/theme.css` dosyasında.
 
 ## Proje bitince
-`PLAN.md` dosyasını silebilir ya da saklayabilirsin, karar senin.
+Proje 1 Aralık 2026'da tamamlandı. `PLAN.md` ve `ornek_dosyalar` saklanıyor (Baran'ın kararı).
