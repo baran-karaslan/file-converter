@@ -62,9 +62,9 @@ def main():
         "Dosya Dönüştürücü",
         DEV_URL if dev else str(DIST_INDEX),
         js_api=api,
-        width=1000,
+        width=680,
         height=720,
-        min_size=(720, 560),
+        min_size=(640, 560),
     )
     api._window = window
     window.events.loaded += lambda: watch_drops(window)
