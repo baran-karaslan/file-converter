@@ -1,20 +1,31 @@
-"""File Converter: masaüstü penceresini açar.
+"""Dosya Dönüştürücü: masaüstü penceresini açar.
 
 Kullanım:
     python app/main.py         -> derlenmiş arayüzü (ui/dist) açar
     python app/main.py --dev   -> Vite geliştirme sunucusunu (localhost:5173) açar
+    python app/main.py --smoke <örnek klasörü> <çıktı klasörü>
+                               -> pencere açmadan örnekleri dönüştürür (paket denetimi)
 """
 
 import json
+import os
 import sys
 from pathlib import Path
+
+FROZEN = getattr(sys, "frozen", False)  # PyInstaller paketi içinde mi çalışıyor
+if FROZEN:
+    # Paketlenmiş uygulamada konsol yok: çıktılar ve hatalar dosyaya yazılır.
+    LOG_PATH = Path(os.environ.get("APPDATA", Path.home())) / "FileConverter" / "hata.log"
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    sys.stdout = sys.stderr = open(LOG_PATH, "w", encoding="utf-8", buffering=1)
 
 import webview
 from webview.dom import DOMEventHandler
 
 from api import Api, describe_files
 
-ROOT = Path(__file__).resolve().parent.parent
+# Pakette dosyalar PyInstaller'ın açtığı klasörde (_internal) durur.
+ROOT = Path(sys._MEIPASS) if FROZEN else Path(__file__).resolve().parent.parent
 DIST_INDEX = ROOT / "ui" / "dist" / "index.html"
 DEV_URL = "http://localhost:5173"
 
@@ -36,13 +47,19 @@ def watch_drops(window):
 
 
 def main():
+    if "--smoke" in sys.argv:
+        from smoke import run
+
+        index = sys.argv.index("--smoke")
+        sys.exit(run(Path(sys.argv[index + 1]), Path(sys.argv[index + 2])))
+
     dev = "--dev" in sys.argv
     if not dev and not DIST_INDEX.exists():
         sys.exit("ui/dist bulunamadı. Önce 'ui' klasöründe 'npm run build' çalıştırın.")
 
     api = Api()
     window = webview.create_window(
-        "File Converter",
+        "Dosya Dönüştürücü",
         DEV_URL if dev else str(DIST_INDEX),
         js_api=api,
         width=1000,

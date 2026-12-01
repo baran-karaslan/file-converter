@@ -172,7 +172,7 @@ export default function App() {
         onTheme={(theme) => updateSettings({ theme })}
       />
       <main className="content">
-        <h1 className="visually-hidden">File Converter</h1>
+        <h1 className="visually-hidden">Dosya Dönüştürücü</h1>
         <DropZone t={t} compact={hasFiles} dragging={dragging} onBrowse={browse} />
         {hasFiles && (
           <FileCard

@@ -6,7 +6,7 @@ Sadece senin bilgisayarında çalışacak, masaüstü simgesiyle açılan, inter
 - **Arayüz:** React (Vite ile derlenir)
 - **Dönüşüm motoru:** Python
 - **Pencere:** pywebview (Windows'taki Edge motorunu kullanır, ayrıca tarayıcı gerekmez)
-- **Paketleme:** PyInstaller ile tek bir `.exe`, masaüstüne kısayol ve kendi simgesi
+- **Paketleme:** PyInstaller ile tek klasör (`%LOCALAPPDATA%\Programs\FileConverter`), masaüstünde ve Başlat menüsünde "Dosya Dönüştürücü" kısayolu, kendi simgesi. Tek .exe yerine klasör seçildi: yaklaşık 2,5 saniyede açılıyor (9. adımda seçildi). Yeniden derleyip kurmak için: `powershell -ExecutionPolicy Bypass -File build.ps1`
 
 ## Dönüşüm listesi (kesinleşen)
 | Kaynak | Hedef | Not |
@@ -55,7 +55,7 @@ Her adımın sonunda örnek dosyalarla test edeceğiz. Bir sonraki adıma senin 
    → Kontrol: 5 görsel → 1 PDF.
 8. **PDF → Word / Excel / PowerPoint.**
    → Kontrol: metin, tablo ve sunum içeren PDF örnekleriyle.
-9. **Paketleme:** tek `.exe` ve masaüstü simgesi.
+9. **Paketleme:** kurulum klasörü, masaüstü ve Başlat menüsü kısayolu, uygulama simgesi (C · Belgeden belgeye).
    → Kontrol: simgeye tıklayınca uygulama açılıyor, her şey internetsiz çalışıyor.
 
 ## Seçilen tasarım (2. adım)

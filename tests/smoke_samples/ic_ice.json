@@ -1,0 +1,6 @@
+﻿{
+  "kullanicilar": [
+    {"ad": "Şule Yılmaz", "telefon": "05321234567", "adres": {"sehir": "İzmir", "ilce": "Karşıyaka"}, "etiketler": ["müşteri", "sadık"]},
+    {"ad": "Ali Öztürk", "telefon": "05339876543", "adres": {"sehir": "Ankara", "ilce": "Çankaya"}, "etiketler": ["yeni", "kurumsal"]}
+  ]
+}

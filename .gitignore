@@ -2,3 +2,6 @@
 .venv/
 __pycache__/
 ornek_dosyalar/
+
+# Paketleme çıktıları (build.ps1)
+build/

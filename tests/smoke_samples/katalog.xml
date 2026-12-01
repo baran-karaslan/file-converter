@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<katalog>
+  <kitap id="1" dil="tr">
+    <ad>Sefiller</ad>
+    <yazar>Victor Hugo</yazar>
+    <fiyat para="TL">150</fiyat>
+  </kitap>
+  <kitap id="2" dil="tr">
+    <ad>Nutuk</ad>
+    <yazar>Mustafa Kemal Atatürk</yazar>
+    <fiyat para="TL">200</fiyat>
+  </kitap>
+</katalog>

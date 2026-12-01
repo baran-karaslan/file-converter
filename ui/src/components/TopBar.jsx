@@ -10,7 +10,7 @@ export default function TopBar({ t, language, theme, onLanguage, onTheme }) {
         <span className="brand-mark" aria-hidden="true">
           <ArrowsDownUp size={18} weight="bold" />
         </span>
-        File Converter
+        Dosya Dönüştürücü
       </div>
       <div className="tools">
         <div className="segmented" role="group" aria-label={t.language}>

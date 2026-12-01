@@ -1,0 +1,5 @@
+﻿[
+  {"ad": "Mercimek Çorbası", "kategori": "Çorbalar", "fiyat": 80, "vejetaryen": true},
+  {"ad": "Kuşbaşılı Pide", "kategori": "Pideler", "fiyat": 220, "vejetaryen": false},
+  {"ad": "Kabak Tatlısı", "kategori": "Tatlılar", "fiyat": 95.5, "vejetaryen": true}
+]

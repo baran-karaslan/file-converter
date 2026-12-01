@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Örnek Fatura</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #222; margin: 0; }
+  header { display: flex; justify-content: space-between; border-bottom: 3px solid #7b2d3b; padding-bottom: 12px; }
+  h1 { color: #7b2d3b; margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  th { background: #f3ecea; }
+  td.tutar, th.tutar { text-align: right; }
+  .toplam { font-weight: bold; font-size: 1.1em; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kent Lokantası</h1>
+      <div>Atatürk Cad. No: 12, Karşıyaka / İzmir</div>
+    </div>
+    <div>
+      <strong>Fatura No:</strong> KL-2026-0042<br>
+      <strong>Tarih:</strong> 29.11.2026
+    </div>
+  </header>
+  <table>
+    <thead><tr><th>Ürün</th><th>Adet</th><th class="tutar">Birim Fiyat</th><th class="tutar">Tutar</th></tr></thead>
+    <tbody>
+      <tr><td>Mercimek Çorbası</td><td>2</td><td class="tutar">80,00 TL</td><td class="tutar">160,00 TL</td></tr>
+      <tr><td>Kuşbaşılı Pide</td><td>1</td><td class="tutar">220,00 TL</td><td class="tutar">220,00 TL</td></tr>
+      <tr><td>Kabak Tatlısı</td><td>2</td><td class="tutar">95,50 TL</td><td class="tutar">191,00 TL</td></tr>
+      <tr class="toplam"><td colspan="3">Genel Toplam</td><td class="tutar">571,00 TL</td></tr>
+    </tbody>
+  </table>
+  <p>Afiyet olsun! Şikâyet ve önerileriniz için: 0232 000 00 00</p>
+</body>
+</html>
