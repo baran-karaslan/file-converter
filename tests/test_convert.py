@@ -152,6 +152,15 @@ def test_broken_file_is_reported_and_others_continue(tmp_path):
     assert not (out / "bozuk.jpg").exists()
 
 
+def test_failure_reason_is_written_to_error_output(tmp_path, capsys):
+    bad = tmp_path / "bozuk.png"
+    bad.write_bytes(b"bu bir resim degil")
+    convert_files([{"path": str(bad), "name": "bozuk.png", "format": "png"}], "jpg", str(tmp_path / "x.jpg"))
+    err = capsys.readouterr().err
+    assert "Dönüştürülemedi: bozuk.png -> jpg" in err
+    assert "UnidentifiedImageError" in err  # asıl sebep (traceback) de yazılır
+
+
 def test_conversion_not_added_yet_is_reported(tmp_path):
     # Plandaki her dönüşüm artık var; planda olmayan bir eşleşme "henüz eklenmedi" döner.
     src = {"path": str(tmp_path / "x.pdf"), "name": "x.pdf", "format": "pdf"}

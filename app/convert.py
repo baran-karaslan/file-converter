@@ -4,6 +4,8 @@ Her dönüşüm (kaynak, hedef) çiftiyle CONVERTERS tablosuna kayıtlıdır.
 Tabloda olmayan çiftler "not_ready" (henüz eklenmedi) olarak bildirilir.
 """
 
+import sys
+import traceback
 from pathlib import Path
 
 import pillow_heif
@@ -135,6 +137,9 @@ def _convert_one(file, target, place, single, done, failed):
         # Birden çok dosya yazan dönüşümler (PDF -> sayfa sayfa JPG) yazdıklarının listesini döndürür.
         written = converter(file["path"], dst, target) or [dst]
     except Exception as exc:  # bozuk ya da okunamayan dosya
+        # Arayüz sadece "okunamadı" der; asıl sebep konsola (pakette hata.log dosyasına) yazılır.
+        print(f"Dönüştürülemedi: {file['name']} -> {target}", file=sys.stderr)
+        traceback.print_exc()
         dst.unlink(missing_ok=True)
         failed.append(_failure(file, "error", str(exc)))
         return

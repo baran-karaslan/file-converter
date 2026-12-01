@@ -196,7 +196,7 @@ def print_to_pdf(html_path, dst):
     dst.unlink(missing_ok=True)
     # Ayrı profil: açık olan Edge pencerelerine karışmaz.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        subprocess.run(
+        result = subprocess.run(
             [
                 edge,
                 "--headless",
@@ -214,7 +214,8 @@ def print_to_pdf(html_path, dst):
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
     if not dst.exists() or dst.stat().st_size == 0:
-        raise RuntimeError("Edge PDF oluşturamadı")
+        detail = result.stderr.decode(errors="replace").strip()[-800:]
+        raise RuntimeError(f"Edge PDF oluşturamadı (çıkış kodu {result.returncode}): {detail}")
 
 
 def _with_a4_default(raw, folder):

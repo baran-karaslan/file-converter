@@ -10,6 +10,7 @@ Kullanım:
 import json
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 FROZEN = getattr(sys, "frozen", False)  # PyInstaller paketi içinde mi çalışıyor
@@ -17,7 +18,10 @@ if FROZEN:
     # Paketlenmiş uygulamada konsol yok: çıktılar ve hatalar dosyaya yazılır.
     LOG_PATH = Path(os.environ.get("APPDATA", Path.home())) / "FileConverter" / "hata.log"
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    sys.stdout = sys.stderr = open(LOG_PATH, "w", encoding="utf-8", buffering=1)
+    # Kayıtlar eklenerek tutulur (önceki açılıştaki hata da okunabilsin); 1 MB'ı geçince sıfırlanır.
+    mode = "w" if LOG_PATH.exists() and LOG_PATH.stat().st_size > 1_000_000 else "a"
+    sys.stdout = sys.stderr = open(LOG_PATH, mode, encoding="utf-8", buffering=1)
+    print(f"\n===== {datetime.now():%Y-%m-%d %H:%M:%S} açılış =====")
 
 import webview
 from webview.dom import DOMEventHandler
