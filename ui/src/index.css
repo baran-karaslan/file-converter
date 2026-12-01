@@ -90,11 +90,7 @@ button:active {
 .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: 8px; /* simgenin kendi köşesiyle aynı, gölge ona oturur */
   box-shadow: var(--shadow);
 }
 

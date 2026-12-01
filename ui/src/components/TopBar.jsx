@@ -1,4 +1,4 @@
-import { ArrowsDownUp, Moon, Sun } from '@phosphor-icons/react'
+import { Moon, Sun } from '@phosphor-icons/react'
 
 const LANGUAGES = ['tr', 'en']
 
@@ -7,9 +7,7 @@ export default function TopBar({ t, language, theme, onLanguage, onTheme }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true">
-          <ArrowsDownUp size={18} weight="bold" />
-        </span>
+        <img className="brand-mark" src="./icon.svg" alt="" />
         Dosya Dönüştürücü
       </div>
       <div className="tools">
