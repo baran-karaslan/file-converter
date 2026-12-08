@@ -20,6 +20,9 @@ Kişisel kullanım; dağıtım yok. 9 adımlık plan tamamlandı. Kapsam ve kara
 - Tüm arayüz metinleri iki dilli (TR/EN).
 - Uçtan uca kontrol: gerçek pywebview penceresini scratchpad'deki bir betikle sür, sadece yerel dosya diyaloglarını taklit et.
 
-## Kalanlar
-- GitHub'a eklenecek (henüz uzak repo yok) ve portfolyoya işlenecek: `C:\claude_project\kariyer\KARIYER.md`.
-- `docs/OGRETICI.md` henüz yok (genel CLAUDE.md'deki öğretici kuralı).
+## GitHub
+- Herkese açık repo (MIT, `main`): https://github.com/baran-karaslan/file-converter
+- Portfolyo kaydı: `C:\claude_project\kariyer\KARIYER.md`.
+
+## Öğretici
+- `docs/OGRETICI.md`; HTML ve PDF: `.venv\python.exe -I docs\ogretici_html.py`. Her özellikten sonra güncellenir.
